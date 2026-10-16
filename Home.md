@@ -33,6 +33,7 @@ Slooop — неофициальная ветка Dashchan для Android 11 и �
 
 ## Помощь и обратная связь
 
+- [[Как работает защита|Security]] / [[Security guide (English)|Security-English]]
 - [[Решение типичных проблем|Troubleshooting]]
 - [Сообщить об ошибке или предложить функцию](https://github.com/andrewpozdnakov7-jpg/Dashchan_2/issues)
 - [Правила сообщения об уязвимостях](https://github.com/andrewpozdnakov7-jpg/Dashchan_2/blob/master/SECURITY.md)

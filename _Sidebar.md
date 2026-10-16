@@ -5,6 +5,8 @@
 - [[Поддерживаемые борды|Boards]]
 - [[Функции и дополнения|Features-and-add-ons]]
 - [[Решение типичных проблем|Troubleshooting]]
+- [[Как работает защита|Security]]
+- [[Security guide (English)|Security-English]]
 
 ---
 
