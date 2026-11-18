@@ -2,84 +2,126 @@
 
 [Русский](Security) · [Home](Home)
 
-## In brief
+## Overview
 
-- Open **Settings → Security** to use a PIN and, optionally, biometric unlock.
-- **The additional PIN clears the local profile**, rather than merely hiding it. The main PIN cannot restore deleted data.
-- Downloads remain unless you separately enable cleanup of the approved folder.
-- This is an app lock, **not whole-profile encryption or a guarantee of irreversible erasure**.
+- Enable it in **Settings → Security → Unlock method**: PIN, biometrics, or either.
+- **The additional PIN deletes the local profile.** The main PIN cannot recover it.
+- Downloads remain unless cleanup of a separately approved folder is enabled.
+- This is an application lock, **not database encryption or a guarantee of forensic erasure**.
 
-**This feature is still in testing.** This guide covers the current implementation, including changes being prepared for a future build. Some options may be missing from your installed release. Security settings are currently exposed only in GitHub builds; the section is hidden in F-Droid builds.
+Protection remains experimental. Test the additional PIN and file deletion only
+with disposable data. This guide describes GitHub version **3.2.88**. Security
+settings are also included in F-Droid builds starting with **3.2.85**. See the
+[F-Droid listing](https://f-droid.org/packages/io.dashchan2/) for available builds.
+Setting names and behavior may differ in earlier versions.
 
-Test the additional PIN only with a disposable profile and expendable test files.
+## Unlock methods
 
-## Main PIN and biometrics
+- **PIN only:** a main PIN of 6–12 digits.
+- **Biometrics only:** strong system biometrics without a backup main PIN. Losing
+  the key or biometric capability may make the local profile inaccessible.
+- **PIN or biometrics:** either method is sufficient, not two-factor authentication.
+  Biometrics open automatically; the main app PIN remains the fallback.
 
-Choose a PIN containing **6–12 digits**. It is used to unlock the app and authorize security changes. Biometric unlock is enabled separately through the system prompt. The main PIN remains available when biometrics are unavailable or cancelled.
+Changing to biometrics only removes the main PIN only after successful new
+biometric proof. Cancellation leaves the previous method intact. Every security
+settings change requires fresh primary-method approval: the main app PIN in
+PIN-capable modes, strong biometrics in biometric-only mode. An unlocked session
+or remembered interval is not settings authorization. Main and additional PINs
+must differ; wrong attempts are subject to a retained retry delay.
 
-The main and additional PINs must differ. Incorrect attempts introduce delays before another attempt is allowed.
+In biometric-only mode the additional PIN is a separately labelled destructive
+cleanup action. It is not a fallback to access the existing profile.
 
-The app locks when the screen turns off or the app goes into the background, including picture-in-picture mode. Background playback stops; returning to private content requires unlocking. Opening this guide in a browser may also send Slooop into the background.
+## Reauthentication interval
 
-While locked, window content is concealed and notifications should not expose message text. This cannot remove screenshots or notifications already saved by the system, another app or the user.
+Choose **Immediately** (default), or **3, 5, 10, 30, 60, 120 or 300 minutes**.
+The interval measures continuous background absence or screen-off, not time since
+the last PIN entry. Foreground reading does not consume it. Return before expiry
+and the next departure may start another full interval: with three minutes,
+return after 2:30, read, then leave again for a fresh three minutes. A complete
+absence of the selected duration requires authentication on return.
 
-## What the additional PIN does
+A verified receipt preserves the remaining interval across ordinary Android
+process loss. Background startup and duplicate departure events cannot extend it.
+Failure to record departure may require fresh authentication. Reboot, explicit
+revocation, credential/mode/interval changes and profile cleanup invalidate the
+authority. Clock/date/timezone changes cannot extend the monotonic interval.
+Malformed or unverifiable state never grants access. Device validation is still
+required; settings changes always need fresh proof.
 
-It is **not a second independent account** or a switch between two saved profiles. Entering the additional PIN on the unlock screen starts clearing the old local profile and opens an empty one. **Creating or changing that PIN does not itself start cleanup.**
+Disabling app protection resets the interval to Immediately.
 
-Local data cleared includes:
+## Picture-in-picture
 
-- browsing and search history, and open pages;
-- records of your own posts and replies, favorites, custom boards and communities;
-- drafts, pending submissions and temporary attachments;
-- caches, saved translations and the last video position;
-- forum authentication and cookies, saved name/email and post-deletion passwords;
-- proxy addresses and credentials, and internal diagnostic logs.
+A visible **built-in player** PiP window currently counts as an active client,
+even when its video is paused. Returning to an ordinary window may therefore
+require no extra PIN, including with Immediately selected. This policy is under
+separate review and is not changed by the current fixes.
 
-Background reply tracking is disabled. PINs, biometric settings, installed extensions, downloaded language models and allowlisted appearance/control preferences, including the player button layout, remain. This is not a promise to preserve every preference: account information, history and other private settings are reset.
+**Hide video in PiP** covers the picture, not the audio or session authority.
+Screen-off closes PiP and applies the ordinary lock/interval policy. YouTube PiP
+does not receive the built-in player's exception and may close with protection on.
 
-**Posts on forums are not deleted.** Cleanup affects local app records, not published messages. The main PIN cannot cancel completed cleanup or recover the old profile.
+## Notifications
 
-## Downloads and the approved folder
+In GitHub 3.2.88, **Hide reply and notification text in background** also applies to service notifications. It is on by default when app protection is enabled.
+One checkbox controls replies, downloads, posting, player, conversion and updates. Contents are visible in an unlocked
+foreground app and hidden in the background or while locked. Disabling the option requires fresh approval; Android's
+notification/lock-screen settings still apply. The previous checkbox value is preserved.
 
-Downloaded files and exported backups are **kept by default**. The exception is the separately enabled **“Delete contents of the download folder”** option.
+Still-active notifications change presentation silently; dismissed notices are never restored. Original service
+notification presentations are held only in process memory, bounded to the 32 latest entries. After process restart or
+entry eviction, details return on the producer's next notification update. Replies are rebuilt from unread replies.
+Previously saved system notification history and captures cannot be recalled.
 
-This requires an additional PIN, main-PIN authorization and approval of the **exact folder** shown by the app. Entering the additional PIN then deletes **everything inside that folder**: files, subfolders, files created by other apps and backups stored there. The folder itself remains. Files outside it are not affected.
+## Additional PIN and cleanup
 
-The target must be a local subfolder with persisted read/write access. Storage-volume roots and cloud folders are not supported. Selecting another download folder or restoring settings from a backup requires new deletion approval. After cleanup completes, persisted folder-access grants and cleanup consent are reset.
+Entering the additional PIN removes the old local profile and opens an empty one.
+Setting or changing the PIN alone does not start deletion. It is not another account.
+Personal history, searches, open pages, own/reply tracking, favorites, custom boards,
+drafts/outbox, cookies/credentials, temporary media, translations and diagnostic
+records are in the cleanup scope. Appearance, themes, wallpapers, fonts, language
+models and security configuration are retained according to the explicit policy.
+Public forum posts and external copies remain outside the application's control.
 
-Files may remain if storage is disconnected or access is revoked. **Do not treat an error as successful cleanup.** Restore access to the same approved folder and retry; another folder cannot replace the original target.
+Downloads and exported backups remain by default. **Delete download folder contents**
+requires an additional PIN, fresh primary-method approval and an exact displayed
+local SAF folder with persistent read/write access. Volume roots and cloud folders
+are not accepted. The approved folder's entire contents, including other apps'
+files and backups, are deleted; the folder itself and outside files remain.
+Changing the download folder or restoring preferences requires fresh deletion
+consent. Completion resets folder grants and consent.
 
-Continuing without deleting remaining files requires the main PIN. It does not mean deletion succeeded: files can still remain in that folder.
+Unavailable storage or revoked access may leave files behind. Restore access to
+the **same folder** and retry. Continuing without external deletion requires fresh
+primary-method approval and leaves an incomplete-cleanup warning. Interrupted
+internal cleanup keeps ordinary profile access closed and must resume; external
+cleanup is tracked separately and may remain incomplete after the local reset.
 
-## Screenshots, recording and casting
+## Screenshots and recordings
 
-With app locking enabled, screenshots are blocked by default. **“Allow screenshots”** is a separate option requiring main-PIN confirmation.
+Capture is blocked by default. Allow screenshots requires fresh approval and an
+explicit risk confirmation. It applies to ordinary unlocked content; PIN entry,
+confirmation, recovery and locked windows retain protection. The Security settings
+list itself is ordinary content and may be captured, including its approved-folder
+path. The historical all-window design exception applied only to 3.2.62–3.2.69 and
+ended at 3.2.70. Task-preview behavior with capture allowed still needs OEM/device
+validation; an independent Recents snapshot policy has not been added yet.
 
-**Temporary design-development exception:** in the current code for test builds **3.2.62–3.2.69**, this option allows capture of **all Slooop-owned screens and windows**, including PIN entry, confirmations and cleanup. Never capture real PINs, passwords or personal information. An earlier APK with the same version number may not contain this exception.
+The option also affects recording and casting. It cannot override Android's own
+biometric window, device policies or other apps' restrictions. Captures outside
+the agreed cleanup scope remain after reset.
 
-The current code ends this exception at **3.2.70**. Outside that exception, permission covers the unlocked app; PIN entry, security confirmations, locked windows and error recovery remain protected. This describes the current implementation, not a guarantee about unreleased versions.
+## Limits and loss of access
 
-The permission also affects recording and casting, but **does not override Android system restrictions**, enterprise policies, other apps or protected system dialogs. It does not disable PIN verification, app locking or background content concealment.
+The lock does not protect against a modified/rooted OS or external filming and
+does not encrypt existing databases. Cleanup cannot guarantee unrecoverability
+or erase copies on forums, cloud services, other applications or outside the
+approved folder. Forgotten PIN recovery is unavailable; biometric-only mode has
+no backup main PIN. Clearing app data destroys its local profile but does not
+prove deletion of downloads or exported backups.
 
-Saved screenshots and recordings are outside Slooop’s PIN protection and may remain after cleanup. Whether they are deleted depends on where they are stored. Files outside the approved folder are not automatically erased.
-
-## Interrupted cleanup
-
-Do not assume data was removed while the app reports an error. If internal cleanup is incomplete, normal access to the profile remains closed: restart the app and follow recovery instructions. An interrupted operation should resume rather than expose old data as a new profile.
-
-External-folder failure is separate: the local profile may already be cleared while downloaded files remain. Restore access and retry, or explicitly continue without deleting them after main-PIN authorization. The short settings status is not a substitute for the operation’s actual result.
-
-## Limitations and a forgotten PIN
-
-The lock does not encrypt existing databases, files or the whole profile. It does not protect against a compromised system, root access, malicious input tools or an external camera. Separating PIN verification records from profile content does not turn the profile into an encrypted container.
-
-Cleanup does not guarantee that flash-storage data cannot be recovered technically. Copies on forums, in the cloud, in other apps, in backups or outside the approved folder are not deleted.
-
-There is no forgotten-PIN recovery. Clearing the app’s data destroys the local profile but does not itself confirm deletion of downloads or external backups. Never test cleanup with important data.
-
-If locking was already enabled in an installed build, hiding its settings does not itself disable the lock or delete the PIN.
-
-## Reporting a problem
-
-For a vulnerability, follow the [private security-reporting instructions](https://github.com/andrewpozdnakov7-jpg/Dashchan_2/blob/master/SECURITY.md). Do not post real PINs, passwords, cookies, tokens or personal information in public issues, recordings or diagnostic archives.
+The in-app **Protection limits** item explains these boundaries. For a suspected
+vulnerability, follow the project's [private reporting policy](https://github.com/andrewpozdnakov7-jpg/Dashchan_2/blob/master/SECURITY.md).
+Do not publish real PINs, passwords, cookies, tokens or personal content in issues.
