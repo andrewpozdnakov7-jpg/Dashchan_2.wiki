@@ -10,6 +10,8 @@
 
 Slooop устанавливается рядом с оригинальным Dashchan и не заменяет его пакет.
 
+Последняя стабильная GitHub-версия на момент обновления справки — 3.2.108. Список доступных версий F-Droid может отличаться.
+
 ## Установка с GitHub
 
 1. Откройте [GitHub Releases](https://github.com/andrewpozdnakov7-jpg/Dashchan_2/releases/latest).
